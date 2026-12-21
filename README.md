@@ -1,9 +1,9 @@
 # ADAMAS MCP — 接入仓库
 
 > 把 ADAMAS 投研能力接进你自己的 AI:产业景气度、产业链传导图谱、公司跟踪、全球宏观、
-> 模型选股、每日信息流、原生知识库问答、深度研究与纪要生成 —— **一个 MCP 端点,Standard 档 28 个工具**。
+> 模型选股、每日信息流、原生知识库问答、深度研究与纪要生成 —— **一个 MCP 端点,Standard 档 31 个工具**。
 
-> **接入材料（2.6.5，2026-10-19）**：本文与配套 Skill 对应本版本的 Standard 契约。
+> **接入材料（2.7.0，2026-12-21）**：本文与配套 Skill 对应本版本的 Standard 契约。
 > 当前 key 实际可用工具和参数以 `tools/list`、`prompts/list` 与 `list_capabilities().service` 为准。
 
 - **端点**:`https://www.adamas-research.com/mcp`(remote MCP,streamable HTTP,无需安装任何服务)
@@ -159,7 +159,7 @@ python -m pip install "mcp>=1.28.1,<2"
 ADAMAS_API_KEY=<your-api-key> python examples/quickstart.py
 ```
 
-## 能做什么(Standard 档 28 个工具速览)
+## 能做什么(Standard 档 31 个工具速览)
 
 | 能力域 | 工具 |
 |---|---|
@@ -169,6 +169,7 @@ ADAMAS_API_KEY=<your-api-key> python examples/quickstart.py
 | 全球宏观 | `get_global_macro`(国别九维度最新报告) |
 | 选股 | `get_model_picks`(最新已发布的量化选股 Top N);`submit_stock_screen`(产业链选股,异步) |
 | 信息流与历史 | `get_info_feed`(最新文件摘要，明示日期与是否过期);`get_hot_notes`(按日期翻阅热点纪要及正文) |
+| 专栏与标的 | `get_column_analyses` 产业与宏观专栏、`get_asset_tracking` 公司和商品跟踪、`manage_asset_tracking` 本人订阅操作 |
 | 网页知识库 | `list_kb_conversations` `get_kb_conversation`(本人会话与消息);`update_kb_message` `delete_kb_conversation`(编辑或删除);`share_kb_content` `manage_kb_shares`(公开分享与撤销);`stop_kb_generation`(按生成轮次请求停止);`submit_kb_question` `regenerate_kb_answer`(原生提问与重新生成，研究提交额度) |
 | 研究成稿 | `submit_deep_research`(深度研究问答,异步)`submit_notes_report`(深度纪要+PDF,异步)`get_strategy_reports`(沙盘推演报告) |
 | 入口与恢复 | `list_capabilities`(授权目录、工作流与数据地图)`get_my_quota`(额度自查)`list_my_research_tasks`(任务历史与回执恢复)`get_research_task`(异步任务轮询) |
@@ -210,7 +211,7 @@ ADAMAS_API_KEY=<your-api-key> python examples/quickstart.py
 
 原生知识库的部分交付结果可保留本轮已收到的可选 `doc_id_mapping` 与证据统计。只核对该结果实际提供的 E 编号；旧服务、历史任务或来源不足时映射仍可能为空。来源映射不表示回答完整、停止成功或已退款，缺少对应项时不能宣称来源已核验。
 
-客户端可能缓存工具列表；若看不到新工具，刷新工具列表或断开后重新连接，再查 tools/list。材料 2.6.5 与服务 contract_version `2026-10-14.2` 分别标识文档与服务契约，实际以发现结果为准。
+客户端可能缓存工具列表；若看不到新工具，刷新工具列表或断开后重新连接，再查 tools/list。材料 2.7.0 与服务 contract_version `2026-12-21` 分别标识文档与服务契约，实际以发现结果为准。
 工具错误先读 `error_class` 与 `recovery`，仅 `retry_safe=true` 时自动重放，不盲目重复付费提交。
 
 图谱返回焦点及一跳邻居，sector 同时限制两者；每条边的端点都在返回节点中。
@@ -239,4 +240,4 @@ Skill 是「怎么用好这些工具」的方法论包:先看地图再取数、�
 
 ## 版本
 
-见 [CHANGELOG.md](CHANGELOG.md)。2.6.5 接入材料；服务升级期间实际支持范围以当前端点发现结果为准。
+见 [CHANGELOG.md](CHANGELOG.md)。2.7.0 接入材料；服务升级期间实际支持范围以当前端点发现结果为准。

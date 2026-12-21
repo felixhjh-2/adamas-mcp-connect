@@ -1,6 +1,6 @@
 # ADAMAS MCP 使用文档
 
-> **接入材料（2.6.5，2026-10-19）**：当前可用工具与参数以 `tools/list`、`prompts/list` 和 `list_capabilities().service` 为准。
+> **接入材料（2.7.0，2026-12-21）**：当前可用工具与参数以 `tools/list`、`prompts/list` 和 `list_capabilities().service` 为准。
 
 > 面向外部集成方。读完本文即可把 ADAMAS 投研能力接进你自己的 agent / IDE / 办公工具。
 
@@ -32,7 +32,7 @@ remote MCP endpoint 与 `Authorization: Bearer` 请求头的客户端
 - **端点**:`https://www.adamas-research.com/mcp`
 - **传输**:MCP streamable HTTP(无状态,支持断线重连后重新调用)
 - **认证**:二选一 —— 每个请求携带 `Authorization: Bearer <your-api-key>`（API key 向 ADAMAS 申请），或使用客户端原生 OAuth 自动授权（public client + S256 PKCE，无需手工 key/secret）
-- **内容**:本公开主文档对应 Standard 档,**28 个工具**(22 个 data 类入口 + 6 个 research 提交工具，含额度自查与任务历史)+ 2 个预置 prompts + 1 个 Agent Skill 包。Standard 包含最新已发布的量化选股结果、产业链量化选股与全球宏观入口。本公开文档只描述 Standard 契约。
+- **内容**:本公开主文档对应 Standard 档,**31 个工具**(25 个 data 类入口 + 6 个 research 提交工具，含额度自查与任务历史)+ 2 个预置 prompts + 1 个 Agent Skill 包。Standard 包含最新已发布的量化选股结果、产业链量化选股与全球宏观入口。本公开文档只描述 Standard 契约。
 
 两类工具的契约有本质区别,集成前务必理解(详见第 3、6 节):
 
@@ -743,14 +743,14 @@ research 类与 data 类的契约区别:**结果含模型生成的分析观点**
 
 #### `submit_stock_screen` — 提交产业链量化选股
 
-**用途**:按中文产业链名称触发选股流程,综合最新已发布的量化选股结果、相似度与产业链分析,
+**用途**:按产业链主题、公司简称或完整代码触发选股流程,综合最新已发布的量化选股结果、相似度与产业链分析,
 产出产业链图谱与候选标的(含模型观点)。约 3–8 分钟。
 
 **参数**:
 
 | 名称 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
-| `industry_chain` | string | 是 | — | 产业链名称,1–200 字,如 `"存储芯片"`、`"光伏"` |
+| `industry_chain` | string | 是 | — | 主题、简称或完整代码，1–200 字，如 `"存储芯片"`、`"思维列控"`、`"603508.SH"` |
 | `idem_key` | string | 否 | 空串 | 可选提交幂等键，≤128 个 ASCII 字符；同一次操作保留原键和 industry_chain，规则见上文 |
 
 **返回结构要点**(提交成功):`task_id`、`status: "running"`、
@@ -794,22 +794,22 @@ research 类与 data 类的契约区别:**结果含模型生成的分析观点**
 
 ---
 
-#### `submit_company_roundtable` — 多家公司报告横向研究
+#### `submit_company_roundtable` — 公司与商品报告横向研究
 
-按明确选择的公司与报告期数生成横向问答，使用本次实际报告快照。先用
-`search_assets` 确认资产代码，再检查公司报告覆盖；不要用通用深研替代指定报告的研究。
+按明确选择的公司、商品与报告期数生成横向问答，使用本次实际报告快照。先用
+`get_asset_tracking` 搜索标的代码并核实报告覆盖；不要用通用深研替代指定报告的研究。
 
 | 名称 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
-| `asset_codes` | string[] | 是 | — | 1–40 个资产代码，合并同公司后最多 10 家公司 |
+| `asset_codes` | string[] | 是 | — | 1–40 个资产代码，合并同公司后最多 10 个标的 |
 | `question` | string | 是 | — | 1–2000 字的横向研究问题 |
-| `periods` | int | 否 | 1 | 每家公司最近 1–3 期报告 |
+| `periods` | int | 否 | 1 | 每个公司或商品各取最近 1–3 期报告，混合提交时共用这一期数上限 |
 | `history` | object[] | 否 | `[]` | 最多 12 轮已完成问答，每项为 `{question, answer}`；实际使用最近 6 轮。单项问题≤2000字、回答≤8000字 |
 | `idem_key` | string | 否 | 空串 | 可选提交幂等键，≤128 个 ASCII 字符；同一次业务保留原键和完整参数 |
 
 异步返回 `task_id`，按 `next_step` 用 `get_research_task` 轮询；完成结果含
 `question`、`answer`、`engine:"company_roundtable"`、`report_count`、
-`sources[]`（实际公司名与报告日期）和 `disclaimer`。报告材料过多时需减少公司或期数，
+`sources[]`（`company_name` 为实际公司名或商品名，`report_date` 为报告日期，按名称与日期去重，来源不单列类型）和 `disclaimer`。报告材料过多时需减少标的或期数，
 不能把未交付的报告视为已经用于回答。
 
 它消耗研究提交额度和绑定账号的公司圆桌用量，与其他研究共享每 key 单任务限制。
@@ -1026,6 +1026,18 @@ data 类配额(rpm/日额度),**不消耗 research 日额度**——放心轮询
 这批已发布热点纪要与 `get_info_feed` 的当前市场摘要、`submit_notes_report`
 新生成的研究纪要是不同数据，不把历史内容写成实时新闻。
 
+#### `get_column_analyses` — 阅读产业与宏观专栏
+
+用 `section="industry"` 或 `"macro"` 选栏目。列表可传 date（YYYY-MM-DD）和 limit（默认 20），将 next_cursor 作为下一页的 before。用同一栏目和 article_id 读正文，去掉日期与游标。
+
+#### `get_asset_tracking` — 搜索标的、阅读报告和查看订阅
+
+先用 `action="search", keyword="思维列控"` 查公司或商品及覆盖状态，再用 `action="report", asset_code="603508.SH"` 读最新报告。用 `action="subscriptions"` 查看本人网页订阅与未读状态。已覆盖的公司和商品可混合提交给 `submit_company_roundtable`。产业链选股 `submit_stock_screen` 也支持公司简称或完整代码。
+
+#### `manage_asset_tracking` — 修改本人跟踪状态
+
+仅在用户明确要求时传 `confirm=true`、准确的 asset_code 和 action（subscribe、unsubscribe 或 mark-read）。变更同步到网页。若回执为 WriteUnknown，先查订阅状态，避免重复写入。
+
 ## 4. 异步任务模式(research 类完整生命周期)
 
 ```
@@ -1221,4 +1233,4 @@ Bearer 连接，删除旧连接后按 2.3 节的 OAuth 命令重新添加，再�
 
 其他问题、申请 API key、提额、加 Host 白名单:联系 ADAMAS 团队。
 
-客户端可能缓存 tools/list；升级后若看不到新工具，先刷新工具列表或断开后重新连接，再检查当前 key 的授权发现。接入材料 2.6.5 与服务 contract_version `2026-10-14.2` 是不同版本标识。
+客户端可能缓存 tools/list；升级后若看不到新工具，先刷新工具列表或断开后重新连接，再检查当前 key 的授权发现。接入材料 2.7.0 与服务 contract_version `2026-12-21` 是不同版本标识。
