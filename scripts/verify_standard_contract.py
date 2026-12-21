@@ -551,6 +551,8 @@ def main() -> None:
                        "share_kb_content", "manage_kb_shares", "stop_kb_generation",
                        "not_cancellable_here"):
             require(marker in document, f"新增 Standard 能力或停止边界缺 {marker}")
+    require("仅在用户明确要求时用 `manage_asset_tracking` 配合 confirm=true" in skill,
+            "Skill 缺少订阅写入确认要求")
     require("六个付费提交工具" in skill, "Skill 付费提交数量漂移")
     require("data 类不等于只读" in usage, "网页写操作未说明配额分类和副作用的区别")
     require("不自动创建网页会话" in usage and "不支持普通深研 task_id 或通用 AI 异步任务取消" in usage,
@@ -558,10 +560,13 @@ def main() -> None:
     require("已经公开的分享快照会独立保留" in usage and "make_public:true" in usage,
             "公开分享确认或独立快照边界缺失")
     for document in (readme, usage, skill):
+        require("contract_version `2026-12-21`" in document, "服务 contract_version 与当前契约不符")
+        for tool in ("get_column_analyses", "get_asset_tracking", "manage_asset_tracking"):
+            require(f"`{tool}`" in document, f"缺少专栏或标的工具 {tool}")
         for marker in ("submit_kb_question", "regenerate_kb_answer", "generation_id",
                        "include_original_native=true", "读取不自动恢复", "agent_steps",
                        "最近 3 轮", "最近 5 版", "部分新回答", "刷新工具列表",
-                       "2026-12-21", "original_native_offset=0", "original_native_snapshot_chunk",
+                       "original_native_offset=0", "original_native_snapshot_chunk",
                        "next_offset", "base64", "bytes", "snapshot_sha256",
                        "total_bytes", "不能逐页先解码 UTF-8", "≤262144 bytes",
                        "小对象只接受offset=0", "offset达到或超过total_bytes",

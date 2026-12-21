@@ -803,13 +803,13 @@ research 类与 data 类的契约区别:**结果含模型生成的分析观点**
 |---|---|---|---|---|
 | `asset_codes` | string[] | 是 | — | 1–40 个资产代码，合并同公司后最多 10 个标的 |
 | `question` | string | 是 | — | 1–2000 字的横向研究问题 |
-| `periods` | int | 否 | 1 | 每家公司最近 1–3 期报告 |
+| `periods` | int | 否 | 1 | 每个公司或商品各取最近 1–3 期报告，混合提交时共用这一期数上限 |
 | `history` | object[] | 否 | `[]` | 最多 12 轮已完成问答，每项为 `{question, answer}`；实际使用最近 6 轮。单项问题≤2000字、回答≤8000字 |
 | `idem_key` | string | 否 | 空串 | 可选提交幂等键，≤128 个 ASCII 字符；同一次业务保留原键和完整参数 |
 
 异步返回 `task_id`，按 `next_step` 用 `get_research_task` 轮询；完成结果含
 `question`、`answer`、`engine:"company_roundtable"`、`report_count`、
-`sources[]`（实际公司名与报告日期）和 `disclaimer`。报告材料过多时需减少公司或期数，
+`sources[]`（`company_name` 为实际公司名或商品名，`report_date` 为报告日期，按名称与日期去重，来源不单列类型）和 `disclaimer`。报告材料过多时需减少标的或期数，
 不能把未交付的报告视为已经用于回答。
 
 它消耗研究提交额度和绑定账号的公司圆桌用量，与其他研究共享每 key 单任务限制。
