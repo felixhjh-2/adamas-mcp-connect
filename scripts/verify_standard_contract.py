@@ -40,6 +40,9 @@ STANDARD_TOOL_ORDER = (
     "manage_kb_shares",
     "stop_kb_generation",
     "get_hot_notes",
+    "get_column_analyses",
+    "get_asset_tracking",
+    "manage_asset_tracking",
 )
 STANDARD_TOOLS = set(STANDARD_TOOL_ORDER)
 STANDARD_DATA_TOOLS = STANDARD_TOOLS - {
@@ -281,13 +284,13 @@ def main() -> None:
         f"README 工具速览漂移: {sorted(readme_tools)}",
     )
     require(
-        len(readme_tools) == len(STANDARD_TOOL_ORDER) == 28,
+        len(readme_tools) == len(STANDARD_TOOL_ORDER) == 31,
         f"Standard 工具计数漂移: README={len(readme_tools)} contract={len(STANDARD_TOOL_ORDER)}",
     )
     for document in (readme, usage):
-        require("28 个工具" in document, "公开文档缺 Standard 28 工具口径")
+        require("31 个工具" in document, "公开文档缺 Standard 31 工具口径")
         counts = re.findall(r"(?<!\d)(\d+)\s*个(?:对外|投研)?工具", document)
-        require(bool(counts) and set(counts) == {"28"}, f"公开文档工具数不一致: {counts}")
+        require(bool(counts) and set(counts) == {"31"}, f"公开文档工具数不一致: {counts}")
         for stale_count in ("13", "14", "15", "17"):
             require(
                 stale_count + " 个工具" not in document,
@@ -433,8 +436,8 @@ def main() -> None:
             ".kimi-code/skills/adamas-research-report/" in section,
             "Kimi Code Skill 安装路径缺失",
         )
-    require(len(STANDARD_DATA_TOOLS) == 22, "data 类精确计数漂移")
-    require("22 个 data 类入口 + 6 个 research 提交工具" in usage, "工具分类计数漂移")
+    require(len(STANDARD_DATA_TOOLS) == 25, "data 类精确计数漂移")
+    require("25 个 data 类入口 + 6 个 research 提交工具" in usage, "工具分类计数漂移")
     for document in (usage, skill):
         for marker in (
             "get_global_macro()",
@@ -512,13 +515,13 @@ def main() -> None:
         release_header = next(
             (line for line in document.splitlines() if "接入材料（" in line), ""
         )
-        require("接入材料（2.6.5，2026-10-19）" in release_header,
+        require("接入材料（2.7.0，2026-12-21）" in release_header,
                 "当前接入材料版本或发布日期不一致")
         require("任务完成状态不等于内容已通过逐项事实核验" in document,
                 "公开材料缺任务完成与内容核验的边界")
         for unsupported in ("先核对材料与结论", "通过核对的正文", "核对后交付正文"):
             require(unsupported not in document, "公开材料承诺了未发布的内容审核保证")
-        for marker in ("2.6.5", "接入材料", "get_my_quota", "list_my_research_tasks",
+        for marker in ("2.7.0", "接入材料", "get_my_quota", "list_my_research_tasks",
                        "recovery", "retry_safe", "content_status", "stale", "doc_id_mapping"):
             require(marker in document, f"正式契约缺 {marker}")
         for stale in ("候选契约", "候选版本", "尚未发布", "本候选"):
@@ -558,7 +561,7 @@ def main() -> None:
         for marker in ("submit_kb_question", "regenerate_kb_answer", "generation_id",
                        "include_original_native=true", "读取不自动恢复", "agent_steps",
                        "最近 3 轮", "最近 5 版", "部分新回答", "刷新工具列表",
-                       "2026-10-14.2", "original_native_offset=0", "original_native_snapshot_chunk",
+                       "2026-12-21", "original_native_offset=0", "original_native_snapshot_chunk",
                        "next_offset", "base64", "bytes", "snapshot_sha256",
                        "total_bytes", "不能逐页先解码 UTF-8", "≤262144 bytes",
                        "小对象只接受offset=0", "offset达到或超过total_bytes",
@@ -594,12 +597,12 @@ def main() -> None:
             encoding="utf-8"
         )
     )
-    require(plugin["version"] == "2.6.5", "插件材料版本未升级到 2.6.5")
-    require("## 2026-10-19 · 2.6.5 接入材料" in changelog, "CHANGELOG 缺本次材料版本记录")
+    require(plugin["version"] == "2.7.0", "插件材料版本未升级到 2.7.0")
+    require("## 2026-12-21 · 2.7.0 接入材料" in changelog, "CHANGELOG 缺本次材料版本记录")
     for manifest_text in (plugin["description"], marketplace["plugins"][0]["description"]):
-        require("28" in manifest_text and "2.6.5 接入材料" in manifest_text
+        require("31" in manifest_text and "2.7.0 接入材料" in manifest_text
                 and "候选" not in manifest_text and "尚未发布" not in manifest_text,
-                "插件清单缺 Standard 28 工具正式口径")
+                "插件清单缺 Standard 31 工具正式口径")
         require("全球宏观" in manifest_text, "插件清单缺全球宏观能力")
     require(marketplace["plugins"][0]["name"] == plugin["name"], "marketplace/plugin 名称漂移")
     require("adamas" in mcp["mcpServers"], "插件缺 adamas MCP 配置")

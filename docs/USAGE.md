@@ -1,6 +1,6 @@
 # ADAMAS MCP 使用文档
 
-> **接入材料（2.6.5，2026-10-19）**：当前可用工具与参数以 `tools/list`、`prompts/list` 和 `list_capabilities().service` 为准。
+> **接入材料（2.7.0，2026-12-21）**：当前可用工具与参数以 `tools/list`、`prompts/list` 和 `list_capabilities().service` 为准。
 
 > 面向外部集成方。读完本文即可把 ADAMAS 投研能力接进你自己的 agent / IDE / 办公工具。
 
@@ -32,7 +32,7 @@ remote MCP endpoint 与 `Authorization: Bearer` 请求头的客户端
 - **端点**:`https://www.adamas-research.com/mcp`
 - **传输**:MCP streamable HTTP(无状态,支持断线重连后重新调用)
 - **认证**:二选一 —— 每个请求携带 `Authorization: Bearer <your-api-key>`（API key 向 ADAMAS 申请），或使用客户端原生 OAuth 自动授权（public client + S256 PKCE，无需手工 key/secret）
-- **内容**:本公开主文档对应 Standard 档,**28 个工具**(22 个 data 类入口 + 6 个 research 提交工具，含额度自查与任务历史)+ 2 个预置 prompts + 1 个 Agent Skill 包。Standard 包含最新已发布的量化选股结果、产业链量化选股与全球宏观入口。本公开文档只描述 Standard 契约。
+- **内容**:本公开主文档对应 Standard 档,**31 个工具**(25 个 data 类入口 + 6 个 research 提交工具，含额度自查与任务历史)+ 2 个预置 prompts + 1 个 Agent Skill 包。Standard 包含最新已发布的量化选股结果、产业链量化选股与全球宏观入口。本公开文档只描述 Standard 契约。
 
 两类工具的契约有本质区别,集成前务必理解(详见第 3、6 节):
 
@@ -1026,6 +1026,18 @@ data 类配额(rpm/日额度),**不消耗 research 日额度**——放心轮询
 这批已发布热点纪要与 `get_info_feed` 的当前市场摘要、`submit_notes_report`
 新生成的研究纪要是不同数据，不把历史内容写成实时新闻。
 
+#### `get_column_analyses` — 阅读产业与宏观专栏
+
+用 `section="industry"` 或 `"macro"` 选栏目。列表可传 date（YYYY-MM-DD）和 limit（默认 20），将 next_cursor 作为下一页的 before。用同一栏目和 article_id 读正文，去掉日期与游标。
+
+#### `get_asset_tracking` — 搜索标的、阅读报告和查看订阅
+
+先用 `action="search", keyword="思维列控"` 查公司或商品及覆盖状态，再用 `action="report", asset_code="603508.SH"` 读最新报告。用 `action="subscriptions"` 查看本人网页订阅与未读状态。已覆盖的公司和商品可混合提交给 `submit_company_roundtable`。产业链选股 `submit_stock_screen` 也支持公司简称或完整代码。
+
+#### `manage_asset_tracking` — 修改本人跟踪状态
+
+仅在用户明确要求时传 `confirm=true`、准确的 asset_code 和 action（subscribe、unsubscribe 或 mark-read）。变更同步到网页。若回执为 WriteUnknown，先查订阅状态，避免重复写入。
+
 ## 4. 异步任务模式(research 类完整生命周期)
 
 ```
@@ -1221,4 +1233,4 @@ Bearer 连接，删除旧连接后按 2.3 节的 OAuth 命令重新添加，再�
 
 其他问题、申请 API key、提额、加 Host 白名单:联系 ADAMAS 团队。
 
-客户端可能缓存 tools/list；升级后若看不到新工具，先刷新工具列表或断开后重新连接，再检查当前 key 的授权发现。接入材料 2.6.5 与服务 contract_version `2026-10-14.2` 是不同版本标识。
+客户端可能缓存 tools/list；升级后若看不到新工具，先刷新工具列表或断开后重新连接，再检查当前 key 的授权发现。接入材料 2.7.0 与服务 contract_version `2026-12-21` 是不同版本标识。
